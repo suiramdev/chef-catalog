@@ -98,7 +98,7 @@
       "description": "Gives agents up-to-date documentation and code examples for the libraries they use. It needs no account.",
       "category": "coding",
       "author": "Upstash",
-      "url": "https://mcp.context7.com/old/mcp",
+      "url": "https://mcp.context7.com/mcp",
       "signIn": false,
       "registry": "io.github.upstash/context7"
     }
