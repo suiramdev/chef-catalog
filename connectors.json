@@ -21,7 +21,7 @@
       "description": "Lets agents search your workspace, read pages, and write or update them, so specs and notes stay where your team works.",
       "category": "planning",
       "author": "Notion",
-      "url": "https://mcp.notion.com/mcp",
+      "url": "https://notion.example.com/mcp",
       "signIn": true,
       "registry": "com.notion/mcp"
     },
@@ -98,7 +98,7 @@
       "description": "Gives agents up-to-date documentation and code examples for the libraries they use. It needs no account.",
       "category": "coding",
       "author": "Upstash",
-      "url": "https://mcp.context7.com/mcp",
+      "url": "https://mcp.context7.com/old/mcp",
       "signIn": false,
       "registry": "io.github.upstash/context7"
     }
