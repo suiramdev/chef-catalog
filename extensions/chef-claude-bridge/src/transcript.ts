@@ -45,6 +45,7 @@ export function transcript(
   cwd: string,
   model: string,
   messages: ReadonlyArray<AnthropicMessage>,
+  after: string | null,
 ): SessionStoreEntry[] {
   const parts = messages.flatMap((message): ReadonlyArray<Part> =>
     message.role === "user"
@@ -53,7 +54,7 @@ export function transcript(
   );
 
   const start = Date.now() - parts.length * 1000;
-  let parentUuid: string | null = null;
+  let parentUuid = after;
 
   return parts.map((part, index): SessionStoreEntry => {
     const uuid = randomUUID();
@@ -100,9 +101,13 @@ export function transcript(
 export function transcriptStore(
   sessionId: string,
   entries: ReadonlyArray<SessionStoreEntry>,
+  mirror: (entries: SessionStoreEntry[]) => void,
 ): SessionStore {
   return {
-    append: async () => undefined,
-    load: async (key) => (key.sessionId === sessionId ? [...entries] : null),
+    append: async (key, added) => {
+      if (key.sessionId === sessionId && key.subpath === undefined) mirror(added);
+    },
+    load: async (key) =>
+      key.sessionId === sessionId ? entries.map((entry) => ({ ...entry, sessionId })) : null,
   };
 }

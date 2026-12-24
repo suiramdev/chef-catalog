@@ -1,6 +1,6 @@
 {
   "name": "chef-claude-bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Use Claude Code as a model provider in Chef, through the claude command installed on your computer.",
   "keywords": [
     "chef",
