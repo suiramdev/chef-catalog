@@ -1,5 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
+import { recordType } from "./history";
 import { bridgeModels } from "./models";
 import { closeSession, openSession, streamClaude } from "./provider";
 
@@ -16,7 +17,15 @@ export default function claudeBridge(pi: ExtensionAPI): void {
   });
 
   pi.on("session_start", (_event, context) =>
-    openSession(context.sessionManager.getSessionId(), context.cwd),
+    openSession(context.sessionManager.getSessionId(), context.cwd, {
+      read: () =>
+        context.sessionManager
+          .getBranch()
+          .flatMap((entry) =>
+            entry.type === "custom" && entry.customType === recordType ? [entry.data] : [],
+          ),
+      write: (record) => pi.appendEntry(recordType, record),
+    }),
   );
 
   pi.on("session_shutdown", (_event, context) =>

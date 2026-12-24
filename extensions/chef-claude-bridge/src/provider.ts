@@ -3,7 +3,13 @@ import { homedir } from "node:os";
 import { delimiter } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import type { Options, Query, SDKMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+import type {
+  Options,
+  Query,
+  SDKMessage,
+  SDKUserMessage,
+  SessionStoreEntry,
+} from "@anthropic-ai/claude-agent-sdk";
 import {
   calculateCost,
   createAssistantMessageEventStream,
@@ -21,6 +27,7 @@ import {
 import { z } from "zod";
 
 import { claudeExecutable, searchPath } from "./claude";
+import { continued, replyToken, stored, type Continued, type History } from "./history";
 import { piToolServer, serverName, type ToolHandler, type ToolResult } from "./mcp";
 import {
   anthropicRequest,
@@ -34,6 +41,7 @@ import { transcript, transcriptStore } from "./transcript";
 
 interface Session {
   cwd: string | undefined;
+  history: History | undefined;
   run: Run | undefined;
 }
 
@@ -71,19 +79,23 @@ function session(id: string): Session {
 
   if (found) return found;
 
-  const created: Session = { cwd: undefined, run: undefined };
+  const created: Session = { cwd: undefined, history: undefined, run: undefined };
 
   all.set(id, created);
 
   return created;
 }
 
-export function openSession(id: string, cwd: string): void {
-  session(id).cwd = cwd;
+export function openSession(id: string, cwd: string, history: History): void {
+  Object.assign(session(id), { cwd, history });
 }
 
 export function closeSession(id: string): void {
-  sessions().get(id)?.run?.fail("The conversation closed.", "aborted");
+  const closing = sessions().get(id);
+
+  if (closing) closing.history = undefined;
+
+  closing?.run?.fail("The conversation closed.", "aborted");
   sessions().delete(id);
 }
 
@@ -487,6 +499,7 @@ class Run {
       case "message_start":
         this.streamed.add(event.message.id);
         this.open = new Map();
+        this.identify(turn, event.message.id);
         turn.usage(event.message.usage);
 
         return;
@@ -549,6 +562,10 @@ class Run {
     }
   }
 
+  private identify(turn: Turn, messageId: string): void {
+    turn.output.responseId = replyToken(this.claudeSession, messageId, this.request.messages);
+  }
+
   private call(turn: Turn, id: string, name: string): Open {
     this.calls.push(id);
     this.issued.add(id);
@@ -562,6 +579,7 @@ class Run {
     if (!turn || this.streamed.has(message.id)) return;
 
     this.streamed.add(message.id);
+    this.identify(turn, message.id);
 
     for (const block of message.content) {
       const open =
@@ -694,6 +712,7 @@ function startRun(
   sdk: ClaudeSdk,
   current: Session,
   model: Model<Api>,
+  context: TranscriptContext,
   request: AnthropicRequest,
   turn: Turn,
   options: SimpleStreamOptions | undefined,
@@ -701,7 +720,27 @@ function startRun(
   const executable = claudeExecutable();
   const cwd = current.cwd ?? homedir();
   const claudeSession = randomUUID();
-  const history = transcript(claudeSession, cwd, model.id, request.messages);
+  const earlier =
+    current.history &&
+    continued(
+      current.history,
+      model.id,
+      context.messages.filter((message) => message.role === "assistant"),
+      request.messages,
+    );
+
+  const added = transcript(
+    claudeSession,
+    cwd,
+    model.id,
+    earlier?.messages ?? request.messages,
+    earlier?.after.entry ?? null,
+  );
+
+  const record = (entries: SessionStoreEntry[], after?: Continued["after"]) =>
+    current.history?.write({ session: claudeSession, after, entries: stored(entries) });
+
+  record(added, earlier?.after);
 
   const run = new Run(current, model.id, request, claudeSession, cwd, (prompt, handle, stderr) => {
     const bridged = piToolServer(request.tools, handle);
@@ -734,7 +773,8 @@ function startRun(
         ...(request.tools.length > 0 ? [toolNaming] : []),
       ],
       resume: claudeSession,
-      sessionStore: transcriptStore(claudeSession, history),
+      sessionStore: transcriptStore(claudeSession, [...(earlier?.entries ?? []), ...added], record),
+      sessionStoreFlush: "eager",
       extraArgs: { "await-initialize": null },
       stderr,
       ...thinking(request),
@@ -798,7 +838,7 @@ export function streamClaude(
       run?.fail("A new request replaced this one.", "aborted");
 
       try {
-        startRun(sdk, current, model, request, turn, options);
+        startRun(sdk, current, model, context, request, turn, options);
       } catch (cause) {
         turn.error("error", cause instanceof Error ? cause.message : String(cause));
       }
