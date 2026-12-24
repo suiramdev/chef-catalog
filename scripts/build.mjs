@@ -4,17 +4,23 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path";
 
 import { logoOf, problemsOf, readSource, root } from "../lib/catalog.mjs";
+import { buildBundle, marketplaceProblems, readMarketplace } from "../lib/marketplace.mjs";
 
 const source = readSource();
-const problems = problemsOf(source);
+const problems = [...problemsOf(source), ...marketplaceProblems(readMarketplace())];
 
 if (problems.length > 0) throw new Error(problems.join("\n"));
 
-const committed = execFileSync(
-  "git",
-  ["log", "-1", "--format=%cI", "--", "connectors.json", "logos"],
-  { cwd: root, encoding: "utf8" },
-).trim();
+const committed = (...paths) => {
+  const date = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...paths], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+
+  if (date === "") throw new Error(`Commit ${paths.join(", ")} before building.`);
+
+  return new Date(date).toISOString();
+};
 
 const output = path.join(root, "dist", "v1");
 
@@ -37,14 +43,30 @@ const connectors = source.connectors.map((connector) => {
 
 const catalog = {
   schemaVersion: 1,
-  updatedAt: new Date(committed).toISOString(),
+  updatedAt: committed("connectors.json", "logos"),
   categories: source.categories,
   connectors,
 };
 
 writeFileSync(path.join(output, "catalog.json"), `${JSON.stringify(catalog, null, 2)}\n`);
+const bundle = buildBundle();
+const bundlePath = `marketplace/${bundle.sha256}.json.gz`;
+
+const marketplace = {
+  schemaVersion: 1,
+  updatedAt: committed("marketplace"),
+  bundle: { path: bundlePath, sha256: bundle.sha256, size: bundle.content.length },
+};
+
+mkdirSync(path.join(output, "marketplace"));
+writeFileSync(path.join(output, bundlePath), bundle.content);
+writeFileSync(path.join(output, "marketplace.json"), `${JSON.stringify(marketplace, null, 2)}\n`);
+
 writeFileSync(
   path.join(root, "dist", "index.html"),
-  '<!doctype html><meta charset="utf-8"><title>Chef catalog</title><p>The connectors Chef lists: <a href="v1/catalog.json">v1/catalog.json</a>.</p>\n',
+  '<!doctype html><meta charset="utf-8"><title>Chef catalog</title><p>What Chef lists: <a href="v1/marketplace.json">v1/marketplace.json</a> and <a href="v1/catalog.json">v1/catalog.json</a>.</p>\n',
 );
 console.log(`Built ${connectors.length} connectors, updated ${catalog.updatedAt}.`);
+console.log(
+  `Built the marketplace: ${bundle.files} files, ${Math.ceil(bundle.content.length / 1024)} KB, updated ${marketplace.updatedAt}.`,
+);

@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
       - run: npm test
       - run: npm run check
       - run: npm run build

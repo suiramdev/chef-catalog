@@ -2,11 +2,18 @@
   "name": "chef-catalog",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "check": "node scripts/check.mjs",
     "build": "node scripts/build.mjs",
     "sync": "node scripts/sync.mjs --dry-run",
-    "test": "node --test"
-  }
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "npm run typecheck --workspaces",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "workspaces": [
+    "extensions/*"
+  ]
 }

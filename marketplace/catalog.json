@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1",
+  "categories": [
+    {
+      "slug": "coding",
+      "label": "Coding"
+    },
+    {
+      "slug": "planning",
+      "label": "Planning"
+    },
+    {
+      "slug": "design",
+      "label": "Design"
+    },
+    {
+      "slug": "writing",
+      "label": "Writing"
+    },
+    {
+      "slug": "agent-design",
+      "label": "Agent design"
+    }
+  ],
+  "agents": [
+    {
+      "slug": "dr-eggbot",
+      "name": "Recruiter",
+      "title": "Agent designer",
+      "summary": "Designs an agent for a job you describe",
+      "description": "Designs high-quality agents. Asks a few preference questions, then creates them, each with one job, one voice and explicit anti-jobs.",
+      "category": "agent-design",
+      "version": "2.1.0",
+      "author": "Lauren Tan (poteto), adapted by Chef",
+      "license": "Not stated",
+      "default": true,
+      "avatar": "chick",
+      "focused": true,
+      "requires": [
+        "agent-designer",
+        "recruiter-getting-started",
+        "working-with-teammates",
+        "pstack"
+      ],
+      "builtinSkills": [
+        "manage-agents"
+      ],
+      "previousNames": [
+        "Dr. Eggbot"
+      ],
+      "succeeds": {
+        "name": "Eggbot",
+        "digests": [
+          "464b9d4af5a932b44e4bc6d33dbd3e0244382a42ce5a0ab1e3858dde3e963a6e"
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "slug": "agent-designer",
+      "summary": "The checklist for a good agent",
+      "description": "Takes an agent from a rough idea to a checked profile: one job, what it must not do, its voice, and only the skills it needs.",
+      "category": "agent-design",
+      "version": "1.1.0",
+      "author": "Lauren Tan (poteto), adapted by Chef",
+      "license": "Not stated"
+    },
+    {
+      "slug": "recruiter-getting-started",
+      "summary": "A short tour of designing agents",
+      "description": "How Recruiter opens its first conversation with you: what it asks, what it offers and when it stops asking.",
+      "category": "agent-design",
+      "version": "1.0.0",
+      "author": "Chef",
+      "license": "MIT"
+    },
+    {
+      "slug": "working-with-teammates",
+      "summary": "How agents hand work to each other",
+      "description": "When to involve another agent, what to put in the request, how to read the reply and when to stop.",
+      "category": "agent-design",
+      "version": "1.0.0",
+      "author": "Chef",
+      "license": "MIT"
+    },
+    {
+      "slug": "frontend-design",
+      "summary": "Distinctive design for new or old UI",
+      "description": "Helps an agent choose a clear visual direction, typography and layout, so an interface doesn’t look like a template.",
+      "category": "design",
+      "version": "1.0.0",
+      "author": "Anthropic",
+      "license": "Apache-2.0",
+      "upstream": {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/frontend-design"
+      }
+    },
+    {
+      "slug": "theme-factory",
+      "summary": "One theme across a page or a deck",
+      "description": "Applies one of ten ready-made color and font themes, or makes a new one, to slides, documents and web pages.",
+      "category": "design",
+      "version": "1.0.0",
+      "author": "Anthropic",
+      "license": "Apache-2.0",
+      "upstream": {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/theme-factory"
+      }
+    },
+    {
+      "slug": "webapp-testing",
+      "summary": "Tests a local web app with Playwright",
+      "description": "Lets an agent open your local web app, click through it, take screenshots and read the browser’s logs. Needs Python and Playwright.",
+      "category": "coding",
+      "version": "1.0.0",
+      "author": "Anthropic",
+      "license": "Apache-2.0",
+      "upstream": {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/webapp-testing"
+      }
+    },
+    {
+      "slug": "mcp-builder",
+      "summary": "Builds MCP servers agents use well",
+      "description": "Guides an agent through designing, writing and testing an MCP server in TypeScript or Python.",
+      "category": "coding",
+      "version": "1.0.0",
+      "author": "Anthropic",
+      "license": "Apache-2.0",
+      "upstream": {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/mcp-builder"
+      }
+    },
+    {
+      "slug": "internal-comms",
+      "summary": "Status reports, updates and FAQs",
+      "description": "Formats and examples for team updates, newsletters, incident reports and other internal writing.",
+      "category": "writing",
+      "version": "1.0.0",
+      "author": "Anthropic",
+      "license": "Apache-2.0",
+      "upstream": {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/internal-comms"
+      }
+    }
+  ],
+  "packs": [
+    {
+      "slug": "pstack",
+      "summary": "60 workflows and principles",
+      "description": "Playbooks an agent follows when you call them by name, and engineering principles it applies while it works. The pack installs, updates and is removed as one.",
+      "category": "coding",
+      "version": "0.15.51",
+      "author": "Lauren Tan (poteto)",
+      "license": "MIT",
+      "default": true,
+      "sections": [
+        {
+          "label": "Workflows"
+        },
+        {
+          "label": "Principles",
+          "prefix": "pstack-principle-"
+        }
+      ],
+      "exclude": [
+        "skills/statechart/scripts/test"
+      ],
+      "upstream": {
+        "repository": "https://github.com/cursor/plugins",
+        "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+        "path": "pstack"
+      }
+    }
+  ],
+  "plugins": [
+    {
+      "slug": "chef-claude-bridge",
+      "summary": "Use Claude Code as a model provider",
+      "description": "Runs Claude models through the Claude Code installed on this computer, with the account it is signed in to. Installs Anthropic's Claude Agent SDK, which has its own terms.",
+      "author": "Chef",
+      "license": "MIT",
+      "source": "npm:chef-claude-bridge"
+    },
+    {
+      "slug": "chef-antigravity-bridge",
+      "summary": "Use your Google AI plan through agy",
+      "description": "Runs the models of your Google AI plan through the Antigravity CLI installed on this computer, which Google allows. Antigravity uses its own tools, and Chef’s approvals apply to them.",
+      "author": "Chef",
+      "license": "MIT",
+      "source": "npm:chef-antigravity-bridge"
+    },
+    {
+      "slug": "pi-web-access",
+      "summary": "Search the web and read pages and PDFs",
+      "description": "Gives agents web search, page and PDF reading, GitHub repository cloning and video understanding. Some search providers need an API key.",
+      "author": "nicobailon",
+      "license": "MIT",
+      "source": "npm:pi-web-access"
+    }
+  ]
+}
