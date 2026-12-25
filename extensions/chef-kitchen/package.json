@@ -1,0 +1,38 @@
+{
+  "name": "chef-kitchen",
+  "version": "0.1.0",
+  "description": "Watch your agents cook: a live pixel-art kitchen of your Chef missions.",
+  "keywords": [
+    "chef",
+    "chef-plugin"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suiramdev/chef-catalog.git",
+    "directory": "extensions/chef-kitchen"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "esbuild src/app.tsx --bundle --format=esm --jsx=automatic --target=es2022 --outfile=dist/app.js --external:react --external:react/jsx-runtime --external:@chef/plugin-sdk/app \"--external:@chef/ui/*\"",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0"
+  },
+  "chef": {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "sdk": "^0.1.1",
+    "app": "dist/app.js"
+  }
+}
