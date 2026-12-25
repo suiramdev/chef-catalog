@@ -20,6 +20,33 @@ test("problems name the entry", () => {
   assert.match(problems, /skills\/not-a-folder: SKILL\.md is missing/);
 });
 
+test("a Chef plug-in stays out of the list older versions of Chef read", () => {
+  const manifest = structuredClone(readMarketplace());
+  const entry = {
+    slug: "chef-jar",
+    name: "Jar",
+    summary: "A jar",
+    description: "Keeps things in a jar.",
+    author: "Chef",
+    license: "MIT",
+    source: "npm:chef-jar",
+    parts: ["app"],
+    sdk: "^0.1.1",
+  };
+
+  manifest.chefPlugins = [entry];
+  assert.deepEqual(marketplaceProblems(manifest), []);
+
+  manifest.chefPlugins = [{ ...entry, parts: ["window"], sdk: undefined }];
+  manifest.plugins.push(entry);
+
+  const problems = marketplaceProblems(manifest).join("\n");
+
+  assert.match(problems, /chefPlugins\/chef-jar: it is also in plugins/);
+  assert.match(problems, /chefPlugins\/chef-jar: sdk is missing/);
+  assert.match(problems, /chefPlugins\/chef-jar: parts must list/);
+});
+
 test("the bundle holds every file and keeps scripts executable", () => {
   const { files } = JSON.parse(gunzipSync(buildBundle().content));
   const paths = new Set(files.map((file) => file.path));
