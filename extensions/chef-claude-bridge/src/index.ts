@@ -1,3 +1,4 @@
+import { createProvider, type Api, type ApiKeyAuth } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 import { recordType } from "./history";
@@ -6,15 +7,29 @@ import { closeSession, openSession, streamClaude } from "./provider";
 
 export const providerId = "claude-bridge";
 
+// Pi asks for an API key when a provider has `login`. The claude command signs in by itself, so there is none.
+const claudeCodeAccount: ApiKeyAuth = {
+  name: "Claude Code account",
+  check: async () => ({ type: "api_key", source: "the claude command" }),
+  resolve: async () => ({ auth: { apiKey: providerId }, source: "the claude command" }),
+};
+
 export default function claudeBridge(pi: ExtensionAPI): void {
-  pi.registerProvider(providerId, {
-    name: "Claude Code",
-    baseUrl: providerId,
-    apiKey: providerId,
-    api: providerId,
-    models: bridgeModels(),
-    streamSimple: streamClaude,
-  });
+  pi.registerProvider(
+    createProvider<Api>({
+      id: providerId,
+      name: "Claude Code",
+      baseUrl: providerId,
+      auth: { apiKey: claudeCodeAccount },
+      models: bridgeModels().map((model) => ({
+        ...model,
+        api: providerId,
+        provider: providerId,
+        baseUrl: providerId,
+      })),
+      api: { stream: streamClaude, streamSimple: streamClaude },
+    }),
+  );
 
   pi.on("session_start", (_event, context) =>
     openSession(context.sessionManager.getSessionId(), context.cwd, {
