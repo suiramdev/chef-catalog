@@ -19,6 +19,7 @@ A push to `main` publishes both. Before pushing, commit and run `npm test` and `
 | Skill | Its folder, in `skills/<slug>/`, with a `SKILL.md` named after the slug |
 | Pack | `packs/<slug>/skills/<name>/`, with a `LICENSE` and a `NOTICE.md` |
 | Plug-in | None: it installs from a Pi package source |
+| Chef plug-in | None: it installs from its package source. See [List a Chef plug-in](#list-a-chef-plug-in) |
 
 - Raise `version` whenever an entry or its files change. Installed copies offer the update when their version differs, and change only when the person accepts it.
 - To rename an agent, change its `name`, keep its slug and add the old name to `previousNames`. Updating an installed copy that still has an old name renames it.
@@ -27,6 +28,26 @@ A push to `main` publishes both. Before pushing, commit and run `npm test` and `
 - `default: true` installs an entry once, on the first start.
 - Chef skips an entry it can't read, such as an agent with an avatar that an older version doesn't have, and shows the others.
 - The `dr-eggbot` agent and the `agent-designer` skill adapt [dr eggbot v2](https://grok.com/marketplace/bots/dr-eggbot-v2) by Lauren Tan (poteto). Its parts that need webhooks or routines are left out, because Chef has neither. The template states no license.
+
+## List a Chef plug-in
+
+A plug-in whose `package.json` has a `chef` section goes in `chefPlugins`, never in `plugins`: a version of Chef from before those plug-ins would install it as a Pi package and get nothing. Those versions ignore `chefPlugins`. Newer ones only offer an entry whose `sdk` they satisfy.
+
+```json
+{
+  "slug": "chef-jar",
+  "name": "Jar",
+  "summary": "Keeps things in a jar",
+  "description": "What it does, in a sentence or two.",
+  "author": "Chef",
+  "license": "MIT",
+  "source": "npm:chef-jar",
+  "parts": ["app"],
+  "sdk": "^0.1.1"
+}
+```
+
+`parts` lists what the package has: `app` for Chef's interface, `daemon` for its local service, `pi` for a Pi extension. Copy `sdk` from its `package.json`. Before listing one, publish it and run `chef-plugin check --chef latest` on it.
 
 ## Change a plug-in
 
