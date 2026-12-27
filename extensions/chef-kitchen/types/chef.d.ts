@@ -5,28 +5,23 @@ declare module "@chef/plugin-sdk/app" {
 
   export interface Mission {
     readonly id: string;
-    readonly number?: number;
+    readonly serverId: string;
     readonly name: string;
-    readonly harnessId: string | null;
-    readonly ownerBotId: string | null;
+    readonly agentId: string | null;
+    readonly status: "idle" | "working" | "waiting";
+    readonly unread: boolean;
+    readonly archived: boolean;
     readonly lastActivityAt: string;
-    readonly lastReadAt: string | null;
-    readonly archivedAt: string | null;
+  }
+
+  export interface Agent {
+    readonly id: string;
+    readonly name: string;
+    readonly archived: boolean;
   }
 
   export interface Snapshot {
-    readonly missions: ReadonlyArray<Mission>;
-    readonly threads: ReadonlyArray<{
-      readonly id: string;
-      readonly missionId: string | null;
-      readonly lastActivityAt: string;
-      readonly lastReadAt: string | null;
-    }>;
-    readonly bots: ReadonlyArray<{
-      readonly id: string;
-      readonly name: string;
-      readonly archivedAt: string | null;
-    }>;
+    readonly missions: ReadonlyArray<{ readonly id: string; readonly number?: number }>;
     readonly activity: ReadonlyArray<{
       readonly missionId: string;
       readonly status: "preparing" | "running" | "awaiting-approval";
@@ -47,6 +42,8 @@ declare module "@chef/plugin-sdk/app" {
       readonly component: ComponentType<{ readonly path: string }>;
     }): void;
     styles(css: string): void;
+    useMissions(): ReadonlyArray<Mission>;
+    useAgents(): ReadonlyArray<Agent>;
     useSnapshots(): ReadonlyArray<Snapshot>;
     request(command: {
       readonly type: "thread";

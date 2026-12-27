@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  detailsOf,
   endingOf,
   stationsOf,
   summaryOf,
@@ -10,33 +11,40 @@ import {
 
 const mission = (id, changes = {}) => ({
   id,
-  number: Number(id),
+  serverId: "local",
   name: `Mission ${id}`,
-  harnessId: "pi",
-  ownerBotId: null,
+  agentId: null,
+  status: "idle",
+  unread: false,
+  archived: false,
   lastActivityAt: "2026-01-02",
-  lastReadAt: "2026-01-02",
-  archivedAt: null,
   ...changes,
 });
 
-const ada = { id: "ada", name: "Ada", archivedAt: null };
+const ada = { id: "ada", name: "Ada", archived: false };
 
-const snapshot = (changes) => ({ missions: [], threads: [], bots: [ada], activity: [], ...changes });
+const none = detailsOf([]);
 
 test("each active mission has one station, even with one agent on several or several runs", () => {
   const stations = stationsOf(
     [
-      snapshot({
-        missions: [mission("2", { ownerBotId: "ada" }), mission("1", { ownerBotId: "ada" }), mission("3")],
-        activity: [
-          { missionId: "1", status: "awaiting-approval" },
-          { missionId: "1", status: "running" },
-          { missionId: "2", status: "preparing" },
-        ],
-      }),
-      snapshot({ missions: [mission("4")], activity: [{ missionId: "4", status: "running" }] }),
+      mission("4", { serverId: "attic", status: "working" }),
+      mission("2", { agentId: "ada", status: "working" }),
+      mission("1", { agentId: "ada", status: "waiting" }),
+      mission("3"),
+      mission("5", { status: "working" }),
     ],
+    [ada],
+    detailsOf([
+      {
+        missions: ["1", "2", "3", "5"].map((id) => ({ id, number: Number(id) })),
+        activity: [
+          { missionId: "2", status: "preparing" },
+          { missionId: "5", status: "preparing" },
+          { missionId: "5", status: "running" },
+        ],
+      },
+    ]),
     new Map(),
   );
 
@@ -45,36 +53,33 @@ test("each active mission has one station, even with one agent on several or sev
     [
       ["1", "Ada", "awaiting-approval"],
       ["2", "Ada", "preparing"],
+      ["5", "Pi", "running"],
       ["4", "Pi", "running"],
     ],
   );
-  assert.equal(summaryOf(stations), "1 waiting for you · 1 cooking · 1 preparing");
+  assert.equal(summaryOf(stations), "1 waiting for you · 2 cooking · 1 preparing");
 });
 
 test("plates and burning pans stay until the mission is opened", () => {
   const missions = [
-    mission("1", { lastReadAt: null }),
-    mission("2", { lastReadAt: "2026-01-01" }),
+    mission("1", { unread: true }),
+    mission("2", { unread: true }),
     mission("3"),
-    mission("4", { lastReadAt: null, archivedAt: "2026-01-03" }),
-    mission("5", { lastReadAt: null }),
+    mission("4", { unread: true, archived: true }),
   ];
-  const threads = [
-    { id: "5", missionId: "5", lastActivityAt: "2026-01-02", lastReadAt: "2026-01-02" },
-  ];
-  const kitchen = snapshot({ missions, threads });
   const endings = new Map([
     ["1", "completed"],
     ["2", "failed"],
     ["3", "completed"],
+    ["4", "completed"],
   ]);
 
   assert.deepEqual(
-    unopened(kitchen).map(({ id }) => id),
+    unopened(missions).map(({ id }) => id),
     ["1", "2"],
   );
   assert.deepEqual(
-    stationsOf([kitchen], endings).map(({ missionId, state }) => [missionId, state]),
+    stationsOf(missions, [ada], none, endings).map(({ missionId, state }) => [missionId, state]),
     [
       ["1", "completed"],
       ["2", "failed"],

@@ -14,11 +14,16 @@ Select a station to open its mission. With nothing to show, the kitchen is close
 
 ## Install
 
-In Chef, open **Marketplace › Plug-ins › Add plug-in** and enter `npm:chef-kitchen`. It needs a version of Chef with plug-in SDK 0.1.1 or later.
+In Chef, open **Marketplace › Plug-ins › Add plug-in** and enter `npm:chef-kitchen`. It needs a version of Chef with plug-in SDK 0.1.3 or later.
 
 ## How it works
 
-It reads the missions Chef already shows, and asks Chef how a mission's last run ended when it stopped and you haven't opened it since. It sends nothing elsewhere, and has no part in the daemon.
+It reads your missions and agents with `useMissions` and `useAgents`, the calls that stay the same between Chef releases. Two things aren't in them yet, so it takes them from Chef's own format, which can change:
+
+- whether a mission is still preparing, and its number, from `useSnapshots`;
+- how its last run ended, when it stopped and you haven't opened it since, from `request`.
+
+It sends nothing elsewhere, and has no part in the daemon.
 
 The art is drawn in code, in [`src/art.tsx`](src/art.tsx), for this plug-in. The cooks' heads are your agents' avatars.
 
@@ -29,7 +34,7 @@ npm ci
 npm run build --workspace chef-kitchen
 ```
 
-In Chef, use **Add plug-in** with the full path to this folder. After a change, build again and click **Refresh** on the Installed tab.
+In Chef, use **Add plug-in** with the full path to this folder. After a change, build again: Chef loads the new version by itself.
 
 `types/chef.d.ts` declares the parts of Chef's plug-in SDK this plug-in uses, until the SDK is on npm.
 

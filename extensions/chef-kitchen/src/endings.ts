@@ -1,4 +1,4 @@
-import type { ChefApp, Mission, Snapshot } from "@chef/plugin-sdk/app";
+import type { ChefApp, Mission } from "@chef/plugin-sdk/app";
 import { useEffect, useState } from "react";
 
 import { type Ending, endingOf, unopened } from "./stations.ts";
@@ -23,12 +23,12 @@ async function readEnding(
 type Known = { readonly at: string; readonly ending: Ending | null };
 
 /**
- * The snapshot says which missions stopped and weren't opened since, but not how
+ * Chef's stable data says which missions stopped and weren't opened since, but not how
  * their last run ended. That is read once from each mission's conversation.
  */
-export function useEndings(request: ChefApp["request"], snapshots: ReadonlyArray<Snapshot>) {
+export function useEndings(request: ChefApp["request"], shown: ReadonlyArray<Mission>) {
   const [known, setKnown] = useState<ReadonlyMap<string, Known>>(new Map());
-  const missions = snapshots.flatMap(unopened);
+  const missions = unopened(shown);
   const wanted = missions.map(({ id, lastActivityAt }) => `${id} ${lastActivityAt}`).join("\n");
 
   useEffect(() => {

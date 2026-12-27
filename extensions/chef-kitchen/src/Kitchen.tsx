@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { useEndings } from "./endings.ts";
 import { ClosedScene, StationScene } from "./Scene.tsx";
-import { stateLabels, stationsOf, summaryOf } from "./stations.ts";
+import { detailsOf, stateLabels, stationsOf, summaryOf } from "./stations.ts";
 
 function onVisibilityChange(listener: () => void) {
   document.addEventListener("visibilitychange", listener);
@@ -15,12 +15,21 @@ function onVisibilityChange(listener: () => void) {
 const useWindowVisible = () =>
   useSyncExternalStore(onVisibilityChange, () => document.visibilityState === "visible");
 
-export function kitchenPage({ useSnapshots, request, open, AgentAvatar }: ChefApp) {
+export function kitchenPage({
+  useMissions,
+  useAgents,
+  useSnapshots,
+  request,
+  open,
+  AgentAvatar,
+}: ChefApp) {
   return function Kitchen() {
-    const snapshots = useSnapshots();
-    const { endings, settled } = useEndings(request, snapshots);
+    const missions = useMissions();
+    const agents = useAgents();
+    const details = detailsOf(useSnapshots());
+    const { endings, settled } = useEndings(request, missions);
     const visible = useWindowVisible();
-    const stations = stationsOf(snapshots, endings);
+    const stations = stationsOf(missions, agents, details, endings);
     const size = stations.length <= 2 ? "large" : stations.length <= 6 ? "medium" : "small";
     const closed = stations.length === 0;
 
