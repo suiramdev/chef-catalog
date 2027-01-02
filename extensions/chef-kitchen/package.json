@@ -1,0 +1,41 @@
+{
+  "name": "chef-kitchen",
+  "version": "0.1.0",
+  "description": "Watch your Chef agents work together in a live pixel-art kitchen.",
+  "keywords": [
+    "chef",
+    "chef-plugin",
+    "pixel-art"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suiramdev/chef-catalog.git",
+    "directory": "extensions/chef-kitchen"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "chef-plugin build",
+    "dev": "chef-plugin dev",
+    "check": "npm run build && chef-plugin check",
+    "prepack": "chef-plugin build",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10",
+    "@usechef/plugin-sdk": "^0.1.7",
+    "typescript": "^5.9.0"
+  },
+  "chef": {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "sdk": "^0.1.7",
+    "app": "dist/app.js"
+  }
+}
