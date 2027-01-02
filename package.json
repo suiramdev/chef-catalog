@@ -12,7 +12,7 @@
     "test": "node --test test/*.test.mjs",
     "typecheck": "npm run typecheck --workspaces",
     "vendor": "node scripts/vendor.mjs",
-    "check:examples": "npm run check --workspace chef-mission-board --workspace chef-house-rules --workspace chef-decision-log"
+    "check:examples": "npm run check --workspace chef-mission-board --workspace chef-house-rules --workspace chef-decision-log --workspace chef-discord-presence"
   },
   "workspaces": [
     "extensions/*",

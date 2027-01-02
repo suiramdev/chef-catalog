@@ -1,0 +1,43 @@
+{
+  "name": "chef-discord-presence",
+  "version": "0.1.0",
+  "description": "Shows on your Discord profile how many Chef missions are at work.",
+  "keywords": [
+    "chef",
+    "chef-plugin",
+    "discord"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suiramdev/chef-catalog.git",
+    "directory": "extensions/chef-discord-presence"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "chef-plugin build",
+    "dev": "chef-plugin dev",
+    "check": "npm run build && chef-plugin check",
+    "prepack": "chef-plugin build",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@usechef/plugin-sdk": "^0.1.7",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.10",
+    "typescript": "^5.9.0"
+  },
+  "chef": {
+    "id": "discord-presence",
+    "name": "Discord presence",
+    "sdk": "^0.1.7",
+    "app": "dist/app.js",
+    "daemon": "dist/daemon.js"
+  }
+}
