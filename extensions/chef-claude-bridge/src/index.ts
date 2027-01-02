@@ -2,6 +2,7 @@ import { createProvider, type Api, type ApiKeyAuth } from "@earendil-works/pi-ai
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 import { recordType } from "./history";
+import { listingIsFresh, listModels } from "./listing";
 import { bridgeModels } from "./models";
 import { closeSession, openSession, streamClaude } from "./provider";
 
@@ -14,6 +15,14 @@ const claudeCodeAccount: ApiKeyAuth = {
   resolve: async () => ({ auth: { apiKey: providerId }, source: "the claude command" }),
 };
 
+const providerModels = () =>
+  bridgeModels().map((model) => ({
+    ...model,
+    api: providerId,
+    provider: providerId,
+    baseUrl: providerId,
+  }));
+
 export default function claudeBridge(pi: ExtensionAPI): void {
   pi.registerProvider(
     createProvider<Api>({
@@ -21,12 +30,12 @@ export default function claudeBridge(pi: ExtensionAPI): void {
       name: "Claude Code",
       baseUrl: providerId,
       auth: { apiKey: claudeCodeAccount },
-      models: bridgeModels().map((model) => ({
-        ...model,
-        api: providerId,
-        provider: providerId,
-        baseUrl: providerId,
-      })),
+      models: providerModels(),
+      fetchModels: async ({ force, signal }) => {
+        if (force || !listingIsFresh()) await listModels(signal);
+
+        return providerModels();
+      },
       api: { stream: streamClaude, streamSimple: streamClaude },
     }),
   );

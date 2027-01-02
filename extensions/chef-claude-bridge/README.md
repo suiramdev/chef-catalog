@@ -12,6 +12,10 @@ Installing also downloads Anthropic's [Claude Agent SDK](https://www.npmjs.com/p
 
 If `claude` isn't on your `PATH`, set `provider.pathToClaudeCodeExecutable` in `<data>/pi/agent/claude-bridge.json`.
 
+## Models
+
+The plug-in asks Claude Code which models your account can use, so a new Claude model appears without an update of Chef or of this plug-in. Until Chef knows that model, its limits and price are those of the closest earlier model of the same family. The list is kept in `<data>/pi/agent/claude-bridge-models.json`.
+
 ## How a conversation continues
 
 The plug-in keeps a copy of Claude Code's transcript in Pi's session file, next to the messages. After a restart, a rewind or a fork, Claude continues from that copy, so the earlier messages and Claude's thinking stay the same and its prompt cache can still apply. The copy makes the session file about twice as large. It is part of the session, and nothing is saved in Claude Code's own folder.
