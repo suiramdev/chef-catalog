@@ -1,6 +1,6 @@
 # Chef catalog
 
-Everything [Chef](https://github.com/suiramdev/chef) lists in its Marketplace: agents, skills, packs, plug-ins and connectors, with the source of Chef's own plug-ins and some [examples](#example-plug-ins). Chef reads it from GitHub Pages every few hours, so a change here reaches people without a Chef release:
+Everything [Chef](https://github.com/suiramdev/chef) lists in its Marketplace: agents, skills, packs, plug-ins and connectors, with some [example plug-ins](#example-plug-ins). Chef reads it from GitHub Pages every few hours, so a change here reaches people without a Chef release:
 
 | Published file | What it holds |
 | --- | --- |
@@ -18,8 +18,7 @@ A push to `main` publishes both. Before pushing, commit and run `npm test` and `
 | Agent | Its instructions, in `agents/<slug>.md` |
 | Skill | Its folder, in `skills/<slug>/`, with a `SKILL.md` named after the slug |
 | Pack | `packs/<slug>/skills/<name>/`, with a `LICENSE` and a `NOTICE.md` |
-| Plug-in | None: it installs from a Pi package source |
-| Chef plug-in | None: it installs from its package source. See [List a Chef plug-in](#list-a-chef-plug-in) |
+| Plug-in | None: it installs from its package source. See [List a plug-in](#list-a-plug-in) |
 
 - Raise `version` whenever an entry or its files change. Installed copies offer the update when their version differs, and change only when the person accepts it.
 - To rename an agent, change its `name`, keep its slug and add the old name to `previousNames`. Updating an installed copy that still has an old name renames it.
@@ -29,9 +28,9 @@ A push to `main` publishes both. Before pushing, commit and run `npm test` and `
 - Chef skips an entry it can't read, such as an agent with an avatar that an older version doesn't have, and shows the others.
 - The `dr-eggbot` agent and the `agent-designer` skill adapt [dr eggbot v2](https://grok.com/marketplace/bots/dr-eggbot-v2) by Lauren Tan (poteto). Its parts that need webhooks or routines are left out, because Chef has neither. The template states no license.
 
-## List a Chef plug-in
+## List a plug-in
 
-A plug-in whose `package.json` has a `chef` section goes in `chefPlugins`, never in `plugins`: a version of Chef from before those plug-ins would install it as a Pi package and get nothing. Those versions ignore `chefPlugins`. Newer ones only offer an entry whose `sdk` they satisfy.
+A plug-in goes in `chefPlugins`. Chef only installs a package whose `package.json` has a `chef` section, and only offers an entry whose `sdk` it satisfies. Keep `plugins` empty: only old versions of Chef use that list, and they can't run these plug-ins.
 
 ```json
 {
@@ -47,7 +46,7 @@ A plug-in whose `package.json` has a `chef` section goes in `chefPlugins`, never
 }
 ```
 
-`parts` lists what the package has: `app` for Chef's interface, `daemon` for its local service, `pi` for a Pi extension. Copy `sdk` from its `package.json`. `"example": true` tags it as an example, for a plug-in that people learn from. Before listing one, publish it and run `chef-plugin check --chef latest` on it.
+`parts` lists what the package has: `app` for Chef's interface and `daemon` for its local service. Copy `sdk` from its `package.json`. `"example": true` tags it as an example, for a plug-in that people learn from. Before listing one, publish it and run `chef-plugin check --chef latest` on it.
 
 ## Example plug-ins
 
@@ -60,10 +59,6 @@ A plug-in whose `package.json` has a `chef` section goes in `chefPlugins`, never
 | [Decision log](examples/chef-decision-log) | Agents record what you decide, and look it up later | Tools and a skill for agents, and saved data |
 
 They need Chef 0.4.0 or later. People install them from the Marketplace, which gets them from npm: to update one, raise its `version` and run `npm publish` in its folder. `npm run check:examples` builds and checks them.
-
-## Change a plug-in
-
-`extensions/` holds the source of the plug-ins Chef makes. People install them from npm, so publishing a new version there is what updates them: each plug-in's README says how. A push here doesn't publish to npm. Run `npm ci` and `npm run typecheck` first.
 
 ## Change a connector
 

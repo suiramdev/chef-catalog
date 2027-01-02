@@ -21,17 +21,13 @@ export interface DecisionsApi extends PluginApi {
     list: () => ReadonlyArray<Decision>;
     add: (decision: NewDecision & { readonly projectId: string | null }) => Decision;
     remove: (id: string) => boolean;
-    recordFrom: (
-      decision: NewDecision & { readonly folder: string; readonly everywhere: boolean },
-    ) => Decision;
-    listFrom: (folder: string) => ReadonlyArray<Decision>;
   };
   events: { changed: number };
 }
 
 const textLimit = 500;
 
-/** A method's input isn't checked while Chef runs, so check it here. */
+/** Chef doesn't check what a method or a tool receives, so check it here. */
 export function decisionFrom({ text, reason }: NewDecision): NewDecision {
   if (typeof text !== "string" || text.trim() === "")
     throw new Error("Say what was decided, in one sentence.");

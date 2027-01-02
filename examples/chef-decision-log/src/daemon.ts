@@ -4,7 +4,14 @@ import path from "node:path";
 
 import { definePlugin } from "@usechef/plugin-sdk/daemon";
 
-import { appliesTo, type Decision, type DecisionsApi, decisionFrom } from "./decisions.ts";
+import {
+  appliesTo,
+  asText,
+  type Decision,
+  type DecisionsApi,
+  decisionFrom,
+  type NewDecision,
+} from "./decisions.ts";
 
 const inside = (folder: string, parent: string) => {
   const relative = path.relative(parent, folder);
@@ -85,19 +92,53 @@ export default definePlugin<DecisionsApi>((chef) => {
     { access: "operate" },
   );
 
-  // Only the agents' tools need these two, and they can call a method whatever its access.
-  chef.method("recordFrom", async ({ folder, everywhere, ...decision }) => {
-    const checked = decisionFrom(decision);
-    const mission = await missionAt(folder);
+  const folder = {
+    type: "string",
+    description: "The full path of the folder you work in. It says which project this is for.",
+  };
 
-    return add({
-      ...checked,
-      projectId: everywhere ? null : (mission?.projectId ?? null),
-      missionId: mission?.id ?? null,
-    });
+  const missionFrom = async (input: unknown) =>
+    typeof input === "string" && path.isAbsolute(input) ? missionAt(input) : undefined;
+
+  chef.tool<NewDecision & { readonly folder?: unknown; readonly everywhere?: unknown }>({
+    name: "record_decision",
+    label: "Record a decision",
+    description:
+      "Record a decision the user made, so that later missions in this project follow it.",
+    parameters: {
+      type: "object",
+      properties: {
+        text: { type: "string", description: "What was decided, in one sentence" },
+        reason: { type: "string", description: "The reason the user gave, or an empty string" },
+        folder,
+        everywhere: {
+          type: "boolean",
+          description: "True when the user said it holds for all their projects",
+        },
+      },
+      required: ["text", "reason", "folder"],
+    },
+    async run({ folder, everywhere, ...input }) {
+      const checked = decisionFrom(input);
+      const mission = await missionFrom(folder);
+      const decision = await add({
+        ...checked,
+        projectId: everywhere === true ? null : (mission?.projectId ?? null),
+        missionId: mission?.id ?? null,
+      });
+
+      return `Recorded for ${decision.projectId === null ? "every project" : "this project"}: ${decision.text}`;
+    },
   });
 
-  chef.method("listFrom", async (folder) =>
-    appliesTo(await saved(), (await missionAt(folder))?.projectId ?? null),
-  );
+  chef.tool<{ readonly folder?: unknown }>({
+    name: "list_decisions",
+    label: "List decisions",
+    description: "List the decisions the user made that apply to this project.",
+    parameters: { type: "object", properties: { folder }, required: ["folder"] },
+    run: async ({ folder }) =>
+      asText(appliesTo(await saved(), (await missionFrom(folder))?.projectId ?? null)),
+  });
+
+  chef.skills("../skills");
 });

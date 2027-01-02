@@ -185,32 +185,7 @@
       }
     }
   ],
-  "plugins": [
-    {
-      "slug": "chef-claude-bridge",
-      "summary": "Use Claude Code as a model provider",
-      "description": "Runs Claude models through the Claude Code installed on this computer, with the account it is signed in to. Installs Anthropic's Claude Agent SDK, which has its own terms.",
-      "author": "Chef",
-      "license": "MIT",
-      "source": "npm:chef-claude-bridge"
-    },
-    {
-      "slug": "chef-antigravity-bridge",
-      "summary": "Use your Google AI plan through agy",
-      "description": "Runs the models of your Google AI plan through the Antigravity CLI installed on this computer, which Google allows. Antigravity uses its own tools, and Chef’s approvals apply to them.",
-      "author": "Chef",
-      "license": "MIT",
-      "source": "npm:chef-antigravity-bridge"
-    },
-    {
-      "slug": "pi-web-access",
-      "summary": "Search the web and read pages and PDFs",
-      "description": "Gives agents web search, page and PDF reading, GitHub repository cloning and video understanding. Some search providers need an API key.",
-      "author": "nicobailon",
-      "license": "MIT",
-      "source": "npm:pi-web-access"
-    }
-  ],
+  "plugins": [],
   "chefPlugins": [
     {
       "slug": "chef-mission-board",
@@ -251,8 +226,7 @@
       "source": "npm:chef-decision-log",
       "parts": [
         "app",
-        "daemon",
-        "pi"
+        "daemon"
       ],
       "sdk": "^0.1.7",
       "example": true

@@ -4,8 +4,8 @@ An **example plug-in** for [Chef](https://github.com/suiramdev/chef). Agents rec
 
 It shows how to:
 
-- give agents tools, with a Pi extension that talks to the daemon part ([`src/pi.ts`](src/pi.ts))
-- tell agents when to use them, with a [skill](skills/decision-log/SKILL.md)
+- give agents tools, with `chef.tool` ([`src/daemon.ts`](src/daemon.ts))
+- tell agents when to use them, with `chef.skills` and a [skill](skills/decision-log/SKILL.md)
 - save data and tell open pages when it changes, with `chef.storage` and `chef.emit` ([`src/daemon.ts`](src/daemon.ts))
 - draw a tool's calls in the conversation, with `chef.toolCard` ([`src/app.tsx`](src/app.tsx))
 

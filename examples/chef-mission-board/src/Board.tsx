@@ -64,7 +64,7 @@ export const boardPage = (chef: ChefApp) =>
           <p>
             <chef.AgentAvatar agentId={agent?.id ?? null} className="avatar" />
             <span className="about">
-              {agent?.name ?? "Pi"}
+              {agent?.name ?? "Chef"}
               {owner && ` · ${owner.name}`}
             </span>
             <time dateTime={mission.lastActivityAt}>

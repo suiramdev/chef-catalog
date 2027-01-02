@@ -15,7 +15,6 @@
     "check:examples": "npm run check --workspace chef-mission-board --workspace chef-house-rules --workspace chef-decision-log"
   },
   "workspaces": [
-    "extensions/*",
     "examples/*"
   ]
 }

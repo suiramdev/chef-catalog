@@ -22,15 +22,6 @@
       "groupName": "other packages"
     },
     {
-      "description": "The Claude Agent SDK takes the other two as peer dependencies.",
-      "matchPackageNames": [
-        "@anthropic-ai/claude-agent-sdk",
-        "@anthropic-ai/sdk",
-        "@modelcontextprotocol/sdk"
-      ],
-      "groupName": "Claude Agent SDK"
-    },
-    {
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"
     },
@@ -43,18 +34,6 @@
       "matchPackageNames": ["@types/node"],
       "matchUpdateTypes": ["major"],
       "enabled": false
-    },
-    {
-      "description": "One pull request moves Pi in every plug-in and example, as soon as a version is released.",
-      "matchPackageNames": ["@earendil-works/pi-*"],
-      "groupName": "Pi",
-      "separateMajorMinor": false,
-      "dependencyDashboardApproval": false,
-      "schedule": ["at any time"],
-      "minimumReleaseAge": null,
-      "prHourlyLimit": 0,
-      "prConcurrentLimit": 0,
-      "branchConcurrentLimit": 0
     }
   ]
 }
